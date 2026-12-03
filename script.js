@@ -1,19 +1,18 @@
 /* ============================================================
-   LOGIN / TRACKING CONFIGURATION
-   The existing PRO EX login credentials and tracking configuration are maintained here.
-   Anything in browser JavaScript can be viewed by visitors.
+   PRO EX SHIPMENT DETAILS
+   The dashboard displays the current recipient and the initial shipment state.
 ============================================================ */
 const SHIPMENT = {
-  trackingId: "PX208615493",
-  password: "ernesto1234",
   sender: "Princes Leonor",
   origin: "Madrid, Spain",
-  recipient: "Ernesto Corte",
-  destination: "Hermosillo, Sonora, Mexico",
-  status: "awaiting"
+  recipient: "Genivaldo Sergio Brunerua",
+  address: "Rua A. M. Tônico Alcazia, Parque Aliança, Matão, São Paulo, 15996-060, Brasil",
+  phone: "+55 16 99320-4286",
+  destination: "Matão, São Paulo, Brasil",
+  status: "not-started"
 };
 /* ============================================================
-   START SHIPMENT POPUP TEXT — EDIT HERE
+   PAYMENT STATUS POPUP TEXT — EDIT HERE
    paymentNotice: popup label / description
    noPaymentTitle: popup title
    noPaymentText: first message paragraph
@@ -68,6 +67,18 @@ const translations = {
     stageDeliveredNote:"Pendiente",
     latestUpdate:"Última actualización",
     registeredNote:"El envío se encuentra registrado. Todavía no hay movimientos de tránsito confirmados.",
+    readyToStart:"Listo para iniciar",
+    notStartedMessage:"El envío está registrado y aún no ha comenzado.",
+    startedStatus:"Envío iniciado",
+    startedMessage:"El envío se ha marcado como iniciado. Las siguientes etapas esperan confirmación.",
+    registeredComplete:"Completado",
+    buttonStarted:"ENVÍO INICIADO",
+    addressLabel:"Dirección",
+    phoneLabel:"Teléfono",
+    startConfirmTitle:"¿Iniciar este envío?",
+    startConfirmText:"Confirme para marcar el envío como iniciado. Las siguientes etapas permanecerán pendientes hasta que se registren actualizaciones.",
+    confirmStart:"Confirmar inicio",
+    cancelStart:"Cancelar",
     startShipment:"INICIAR ENVÍO →",
     senderInfo:"Información del remitente",
     senderRole:"Remitente",
@@ -94,10 +105,10 @@ const translations = {
     destinationCity:"Hermosillo, Sonora, México",
     contentsEyebrow:"CONTENIDO DEL ENVÍO",
     contentsTitle:"Contenido del envío",
-    contentsIntro:"Galería ilustrativa de los artículos incluidos en este envío.",
-    itemPhoto1:"Contenido del envío",
-    itemPhoto2:"Foto del artículo 2",
-    itemPhoto3:"Foto del artículo 3",
+    contentsIntro:"Fotografías del paquete y los documentos de envío de esta remesa.",
+    itemPhoto1:"Fotografía del paquete",
+    itemPhoto2:"Contenido del paquete",
+    itemPhoto3:"Etiqueta de envío",
     itemPhoto4:"Foto del artículo 4",
     imagePlaceholder:"Espacio para imagen",
     vehicleEyebrow:"DATOS DEL ENVÍO DEL VEHÍCULO",
@@ -182,6 +193,18 @@ const translations = {
     stageDeliveredNote:"Pending",
     latestUpdate:"Latest update",
     registeredNote:"The shipment is registered. No confirmed transit movements have been recorded yet.",
+    readyToStart:"Ready to start",
+    notStartedMessage:"The shipment is registered and has not started yet.",
+    startedStatus:"Shipment started",
+    startedMessage:"The shipment has been marked as started. Later milestones remain pending confirmation.",
+    registeredComplete:"Completed",
+    buttonStarted:"SHIPMENT STARTED",
+    addressLabel:"Address",
+    phoneLabel:"Phone",
+    startConfirmTitle:"Start this shipment?",
+    startConfirmText:"Confirm to mark the shipment as started. Later milestones will remain pending until updates are recorded.",
+    confirmStart:"Confirm start",
+    cancelStart:"Cancel",
     startShipment:"START SHIPMENT →",
     senderInfo:"Sender information",
     senderRole:"Sender",
@@ -208,10 +231,10 @@ const translations = {
     destinationCity:"Hermosillo, Sonora, Mexico",
     contentsEyebrow:"SHIPMENT CONTENTS",
     contentsTitle:"Shipment contents",
-    contentsIntro:"Photographs of the items and shipping documents included with this shipment.",
-    itemPhoto1:"Shipment contents photo 1",
-    itemPhoto2:"Shipment contents photo 2",
-    itemPhoto3:"Shipment contents photo 3",
+    contentsIntro:"Photographs of the package and shipping documents for this shipment.",
+    itemPhoto1:"Package photograph",
+    itemPhoto2:"Package contents",
+    itemPhoto3:"Shipping label",
     itemPhoto4:"Item photo 4",
     imagePlaceholder:"Image placeholder",
     vehicleEyebrow:"VEHICLE SHIPMENT DETAILS",
@@ -296,6 +319,18 @@ const translations = {
     stageDeliveredNote:"Pendente",
     latestUpdate:"Última atualização",
     registeredNote:"A remessa está registrada. Ainda não há movimentações de trânsito confirmadas.",
+    readyToStart:"Pronto para iniciar",
+    notStartedMessage:"A remessa está registrada e ainda não começou.",
+    startedStatus:"Envio iniciado",
+    startedMessage:"A remessa foi marcada como iniciada. As próximas etapas aguardam confirmação.",
+    registeredComplete:"Concluído",
+    buttonStarted:"ENVIO INICIADO",
+    addressLabel:"Endereço",
+    phoneLabel:"Telefone",
+    startConfirmTitle:"Iniciar esta remessa?",
+    startConfirmText:"Confirme para marcar a remessa como iniciada. As próximas etapas permanecerão pendentes até que as atualizações sejam registradas.",
+    confirmStart:"Confirmar início",
+    cancelStart:"Cancelar",
     startShipment:"INICIAR ENVIO →",
     senderInfo:"Informações do remetente",
     senderRole:"Remetente",
@@ -322,7 +357,7 @@ const translations = {
     destinationCity:"Hermosillo, Sonora, México",
     contentsEyebrow:"CONTEÚDO DA REMESSA",
     contentsTitle:"Conteúdo da remessa",
-    contentsIntro:"Fotografias dos itens e documentos de envio incluídos nesta remessa.",
+    contentsIntro:"Fotografias do pacote e dos documentos de envio desta remessa.",
     itemPhoto1:"Foto do conteúdo 1",
     itemPhoto2:"Foto do conteúdo 2",
     itemPhoto3:"Foto do conteúdo 3",
@@ -372,58 +407,79 @@ let language = "es";
 // Short helper for selecting an element by its ID.
 const $ = (id) => document.getElementById(id);
 
-// Apply the selected language to all translated website elements.
+// Apply the selected language to the dashboard and its shipment state.
+let shipmentStarted = false;
+
+function renderShipmentState() {
+  const t = translations[language];
+  const firstStep = document.querySelector("#progressLine .progress-step");
+  const firstDot = firstStep?.querySelector(".step-dot");
+  const firstNote = firstStep?.querySelector("small");
+  if (shipmentStarted) {
+    $("recordStatus").textContent = t.startedStatus;
+    $("statusTitle").textContent = t.startedStatus;
+    $("statusMessage").textContent = t.startedMessage;
+    $("latestUpdateMessage").textContent = t.startedMessage;
+    if (firstStep) { firstStep.classList.remove("current"); firstStep.classList.add("completed"); firstStep.removeAttribute("aria-current"); }
+    if (firstDot) firstDot.textContent = "✓";
+    if (firstNote) firstNote.textContent = t.registeredComplete;
+    $("startShipment").textContent = t.buttonStarted;
+    $("startShipment").disabled = true;
+  } else {
+    $("recordStatus").textContent = t.readyToStart;
+    $("statusTitle").textContent = t.readyToStart;
+    $("statusMessage").textContent = t.notStartedMessage;
+    $("latestUpdateMessage").textContent = t.notStartedMessage;
+    if (firstStep) { firstStep.classList.add("current"); firstStep.classList.remove("completed"); firstStep.setAttribute("aria-current", "step"); }
+    if (firstDot) firstDot.textContent = "1";
+    if (firstNote) firstNote.textContent = t.readyToStart;
+    $("startShipment").textContent = t.startShipment;
+    $("startShipment").disabled = false;
+  }
+}
+
 function setLanguage(next) {
   language = translations[next] ? next : "es";
   document.documentElement.lang = language;
-
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
-    if (translations[language][key]) {
-      element.textContent = translations[language][key];
-    }
+    if (translations[language][key]) element.textContent = translations[language][key];
   });
-
   $("languageSelect").value = language;
-  $("trackingNumber").placeholder = language === "es"
-    ? "Introduzca su número"
-    : language === "pt"
-      ? "Insira seu número"
-      : "Enter your tracking number";
-  $("trackingPassword").placeholder = language === "es"
-    ? "Introduzca su contraseña"
-    : language === "pt"
-      ? "Insira sua senha"
-      : "Enter your password";
   $("closeModal").setAttribute("aria-label", translations[language].close);
+  renderShipmentState();
 }
 
 // Change the website language when the visitor selects another option.
-$("languageSelect").addEventListener("change", (event) => {
-  setLanguage(event.target.value);
-});
+$("languageSelect").addEventListener("change", (event) => setLanguage(event.target.value));
 
-// Show shipment information only after the tracking ID and password match.
-$("trackForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const id = $("trackingNumber").value.trim().toUpperCase();
-  const password = $("trackingPassword").value;
-
-  if (id === SHIPMENT.trackingId && password === SHIPMENT.password) {
-    $("formError").textContent = "";
-    $("results").hidden = false;
-    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    $("results").hidden = true;
-    $("formError").textContent = translations[language].errorCredentials;
-  }
-});
-
-// Open the Start Shipment popup from the dashboard button.
+// Start the workflow locally; later milestones remain pending until confirmed updates are entered.
 $("startShipment").addEventListener("click", () => {
-  $("paymentModal").hidden = false;
-  $("closeModal").focus();
+  if (shipmentStarted) return;
+  $("startConfirmTitle").textContent = translations[language].startConfirmTitle;
+  $("startConfirmText").textContent = translations[language].startConfirmText;
+  $("confirmStart").textContent = translations[language].confirmStart;
+  $("cancelStart").textContent = translations[language].cancelStart;
+  $("startConfirmModal").hidden = false;
+  $("confirmStart").focus();
+});
+
+$("confirmStart").addEventListener("click", () => {
+  shipmentStarted = true;
+  $("startConfirmModal").hidden = true;
+  renderShipmentState();
+});
+
+$("cancelStart").addEventListener("click", () => {
+  $("startConfirmModal").hidden = true;
+  $("startShipment").focus();
+});
+
+$("startConfirmModal").addEventListener("click", (event) => {
+  if (event.target === $("startConfirmModal")) {
+    $("startConfirmModal").hidden = true;
+    $("startShipment").focus();
+  }
 });
 
 // Close the popup with its close button, backdrop, or Escape key.
@@ -440,6 +496,7 @@ $("paymentModal").addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     $("paymentModal").hidden = true;
+    $("startConfirmModal").hidden = true;
     $("photoLightbox").hidden = true;
     $("lightboxImage").src = "";
   }

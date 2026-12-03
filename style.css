@@ -1267,3 +1267,8 @@ footer {
     height:210px;
   }
 }
+
+/* Shipment start confirmation actions */
+.start-confirm-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.start-confirm-actions .start-button{margin-top:0;padding:13px 20px;cursor:pointer}
+.start-cancel-button{margin-top:0;padding:13px 20px;border:1px solid #ded6e5;background:#fff;color:#4d148c;font-weight:700;cursor:pointer}
