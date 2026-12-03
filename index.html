@@ -70,17 +70,17 @@
 <section class="how-section" id="how"><div class="container how-grid"><div><p class="eyebrow" data-i18n="clarity">TRANSPARENCIA EN CADA ETAPA</p><h2 data-i18n="howTitle">Información clara para cada envío.</h2></div><div class="how-copy"><p data-i18n="howText">PRO EX reúne la información del remitente, del destinatario y las actualizaciones confirmadas del envío en un solo lugar.</p><div class="feature-row"><span>01</span><div><b data-i18n="featureOne">Seguimiento centralizado</b><p data-i18n="featureOneText">Consulte los datos principales de su envío.</p></div></div><div class="feature-row"><span>02</span><div><b data-i18n="featureTwo">Actualizaciones verificadas</b><p data-i18n="featureTwoText">Las etapas cambian cuando se registra una actualización confirmada.</p></div></div></div></div></section>
 </main>
 <footer id="support"><div class="container footer-inner"><a class="brand footer-brand" href="#home"><span>pro</span><b>ex</b><i></i></a><p data-i18n="footerText">PRO EX · Servicios internacionales de envío</p><a data-i18n="footerTrack" href="#track">Consultar otro envío ↑</a></div></footer>
-<!-- START SHIPMENT CONFIRMATION -->
+<!-- START SHIPMENT CONTACT NOTICE -->
 <div aria-labelledby="startConfirmTitle" aria-modal="true" class="modal-backdrop" hidden="" id="startConfirmModal" role="dialog">
-<section class="payment-modal">
-<div class="modal-mark">✓</div>
-<h2 id="startConfirmTitle">¿Iniciar este envío?</h2>
-<p id="startConfirmText">Confirme para marcar el envío como iniciado. Las siguientes etapas permanecerán pendientes hasta que se registren actualizaciones.</p>
-<div class="start-confirm-actions">
-<button class="start-button" id="confirmStart" type="button">Confirmar inicio</button>
-<button class="start-cancel-button" id="cancelStart" type="button">Cancelar</button>
-</div>
-</section>
+  <section class="payment-modal">
+    <button aria-label="Close" class="modal-close" id="cancelStart" type="button">×</button>
+    <div class="modal-mark">!</div>
+    <h2 id="startConfirmTitle">No payment record confirmed</h2>
+    <p id="startConfirmText">Please contact your personal agent for more information.</p>
+    <div class="start-confirm-actions">
+      <a class="start-button" id="contactAgent" href="https://wa.me/2348117090361" target="_blank" rel="noopener noreferrer">Contact your personal agent on WhatsApp</a>
+    </div>
+  </section>
 </div>
 <!-- START SHIPMENT POPUP: edit the title, description, main message, supporting information and WhatsApp button text in script.js under the matching translation keys. -->
 <div class="modal-backdrop" hidden="" id="paymentModal" onclick="if(event.target===this)this.hidden=true;"><section aria-labelledby="paymentTitle" aria-modal="true" class="payment-modal payment-image-modal" role="dialog"><button aria-label="Cerrar" class="modal-close" id="closeModal" onclick="document.getElementById('paymentModal').hidden=true;">×</button><h2 id="paymentTitle">IMAGEN DEL PAGO CARGADA</h2>

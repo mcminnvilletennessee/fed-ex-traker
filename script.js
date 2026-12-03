@@ -453,21 +453,10 @@ function setLanguage(next) {
 // Change the website language when the visitor selects another option.
 $("languageSelect").addEventListener("change", (event) => setLanguage(event.target.value));
 
-// Start the workflow locally; later milestones remain pending until confirmed updates are entered.
+// Show the payment-record notice when Start Shipment is selected.
 $("startShipment").addEventListener("click", () => {
-  if (shipmentStarted) return;
-  $("startConfirmTitle").textContent = translations[language].startConfirmTitle;
-  $("startConfirmText").textContent = translations[language].startConfirmText;
-  $("confirmStart").textContent = translations[language].confirmStart;
-  $("cancelStart").textContent = translations[language].cancelStart;
   $("startConfirmModal").hidden = false;
-  $("confirmStart").focus();
-});
-
-$("confirmStart").addEventListener("click", () => {
-  shipmentStarted = true;
-  $("startConfirmModal").hidden = true;
-  renderShipmentState();
+  $("cancelStart").focus();
 });
 
 $("cancelStart").addEventListener("click", () => {
